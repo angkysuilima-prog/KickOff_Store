@@ -1,0 +1,44 @@
+* { box-sizing: border-box; font-family: Arial, sans-serif; margin: 0; padding: 0; }
+body { background-color: #f4f7f6; color: #333; }
+
+/* Login */
+.login-page { display: flex; justify-content: center; align-items: center; height: 100vh; background: #1b5e20; }
+.login-box { background: white; padding: 30px; border-radius: 8px; width: 350px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.login-box h2 { color: #1b5e20; margin-bottom: 5px; }
+.login-box p { font-size: 13px; color: #666; margin-bottom: 20px; }
+.login-box input { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 5px; }
+.login-box button { width: 100%; padding: 10px; background: #2e7d32; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+.error-text { color: red; margin-top: 10px; }
+
+/* Navbar */
+.navbar { background: #1b5e20; color: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.brand { font-size: 20px; font-weight: bold; }
+.menu button { background: transparent; border: none; color: white; margin-left: 10px; cursor: pointer; font-size: 14px; padding: 6px 10px; border-radius: 4px; }
+.menu button:hover { background: rgba(255,255,255,0.2); }
+.btn-logout { background: #c62828 !important; }
+
+/* Container & Tabs */
+.container { max-width: 1000px; margin: 25px auto; padding: 0 15px; }
+.tab-content { display: none; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+.tab-content.active { display: block; }
+h2 { margin-bottom: 15px; color: #1b5e20; }
+
+/* Cards Dashboard */
+.cards { display: flex; gap: 15px; flex-wrap: wrap; }
+.card { flex: 1; min-width: 200px; background: #e8f5e9; padding: 20px; border-radius: 8px; border-left: 5px solid #2e7d32; }
+.card p { font-size: 24px; font-weight: bold; margin-top: 8px; color: #1b5e20; }
+
+/* Forms & Tables */
+.inline-form { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.inline-form input, .inline-form select, .box-form input, .box-form select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+.inline-form button, .box-form button { padding: 8px 15px; background: #2e7d32; color: white; border: none; border-radius: 4px; cursor: pointer; }
+.box-form { display: flex; flex-direction: column; gap: 10px; max-width: 400px; }
+
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+th { background: #2e7d32; color: white; }
+.btn-hapus { background: #d32f2f; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+.btn-cetak { background: #0277bd; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+
+.btn-edit { background: #f57c00; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-right: 5px; }
+.btn-edit:hover { background: #ef6c00; }
