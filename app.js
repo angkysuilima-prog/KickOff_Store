@@ -10,8 +10,11 @@ const headers = {
 };
 
 let daftarProduk = [];
+let daftarPelanggan = [];
+let idEditProduk = null;
+let idEditPelanggan = null;
 
-// 2. LOGIKA LOGIN (index.html)
+// 1. LOGIKA LOGIN ADMIN (login.html)
 const loginForm = document.getElementById('loginForm');
 if (loginForm) {
   loginForm.addEventListener('submit', async (e) => {
@@ -37,15 +40,15 @@ if (loginForm) {
         window.location.href = 'app.html';
       }
     } catch (err) {
-      errorEl.innerText = 'Gagal terhubung ke Supabase. Periksa URL / internet.';
+      errorEl.innerText = 'Gagal terhubung ke Supabase. Periksa internet.';
     }
   });
 }
 
-// 3. LOGIKA DASHBOARD & MENU (app.html)
+// 2. LOGIKA DASHBOARD ADMIN (app.html)
 if (document.querySelector('.navbar')) {
   if (!localStorage.getItem('sb_token')) {
-    window.location.href = 'index.html';
+    window.location.href = 'login.html';
   } else {
     muatSemuaData();
   }
@@ -68,17 +71,14 @@ async function muatSemuaData() {
 }
 
 // --- CRUD PRODUK ---
-let idEditProduk = null;
-
 async function muatProduk() {
   const res = await fetch(SUPABASE_URL + '/rest/v1/produk?select=*&order=id.desc', { headers });
   daftarProduk = await res.json();
   document.getElementById('statProduk').innerText = daftarProduk.length;
 
   const tbody = document.getElementById('tabelProduk');
-  const select = document.getElementById('pilihProduk');
+  if (!tbody) return;
   tbody.innerHTML = '';
-  select.innerHTML = '';
 
   daftarProduk.forEach(item => {
     tbody.innerHTML += `
@@ -92,11 +92,7 @@ async function muatProduk() {
           <button class="btn-hapus" onclick="hapusData('produk', ${item.id})">Hapus</button>
         </td>
       </tr>`;
-    if (item.stok > 0) {
-      select.innerHTML += `<option value="${item.id}" data-harga="${item.harga}" data-stok="${item.stok}" data-nama="${item.nama_produk}">${item.nama_produk} (Stok: ${item.stok})</option>`;
-    }
   });
-  hitungTotal();
 }
 
 function siapkanEditProduk(id) {
@@ -116,8 +112,6 @@ function siapkanEditProduk(id) {
 
 document.getElementById('formProduk')?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  
-  // Bersihkan titik/koma agar 35.000 tetap terbaca 35000
   const hargaBersih = parseInt(document.getElementById('hargaProduk').value.toString().replace(/\D/g, '')) || 0;
   const stokBersih = parseInt(document.getElementById('stokProduk').value.toString().replace(/\D/g, '')) || 0;
 
@@ -129,7 +123,6 @@ document.getElementById('formProduk')?.addEventListener('submit', async (e) => {
   };
 
   if (idEditProduk) {
-    // Mode Edit (PATCH)
     await fetch(SUPABASE_URL + `/rest/v1/produk?id=eq.${idEditProduk}`, {
       method: 'PATCH',
       headers,
@@ -140,7 +133,6 @@ document.getElementById('formProduk')?.addEventListener('submit', async (e) => {
     btn.innerText = 'Tambah Produk';
     btn.style.background = '#2e7d32';
   } else {
-    // Mode Tambah Baru (POST)
     await fetch(SUPABASE_URL + '/rest/v1/produk', {
       method: 'POST',
       headers,
@@ -152,20 +144,15 @@ document.getElementById('formProduk')?.addEventListener('submit', async (e) => {
   muatProduk();
 });
 
-
 // --- CRUD PELANGGAN ---
-let daftarPelanggan = [];
-let idEditPelanggan = null;
-
 async function muatPelanggan() {
   const res = await fetch(SUPABASE_URL + '/rest/v1/pelanggan?select=*&order=id.desc', { headers });
   daftarPelanggan = await res.json();
   document.getElementById('statPelanggan').innerText = daftarPelanggan.length;
 
   const tbody = document.getElementById('tabelPelanggan');
-  const select = document.getElementById('pilihPelanggan');
+  if (!tbody) return;
   tbody.innerHTML = '';
-  select.innerHTML = '';
 
   daftarPelanggan.forEach(p => {
     tbody.innerHTML += `
@@ -177,7 +164,6 @@ async function muatPelanggan() {
           <button class="btn-hapus" onclick="hapusData('pelanggan', ${p.id})">Hapus</button>
         </td>
       </tr>`;
-    select.innerHTML += `<option value="${p.nama_pelanggan}">${p.nama_pelanggan}</option>`;
   });
 }
 
@@ -196,14 +182,12 @@ function siapkanEditPelanggan(id) {
 
 document.getElementById('formPelanggan')?.addEventListener('submit', async (e) => {
   e.preventDefault();
-
   const payload = {
     nama_pelanggan: document.getElementById('namaPelanggan').value,
     no_hp: document.getElementById('noHp').value
   };
 
   if (idEditPelanggan) {
-    // Mode Edit (PATCH)
     await fetch(SUPABASE_URL + `/rest/v1/pelanggan?id=eq.${idEditPelanggan}`, {
       method: 'PATCH',
       headers,
@@ -214,7 +198,6 @@ document.getElementById('formPelanggan')?.addEventListener('submit', async (e) =
     btn.innerText = 'Simpan Pelanggan';
     btn.style.background = '#2e7d32';
   } else {
-    // Mode Tambah Baru (POST)
     await fetch(SUPABASE_URL + '/rest/v1/pelanggan', {
       method: 'POST',
       headers,
@@ -226,8 +209,6 @@ document.getElementById('formPelanggan')?.addEventListener('submit', async (e) =
   muatPelanggan();
 });
 
-
-
 // --- HAPUS DATA ---
 async function hapusData(tabel, id) {
   if (confirm('Yakin ingin menghapus data ini?')) {
@@ -236,116 +217,104 @@ async function hapusData(tabel, id) {
   }
 }
 
-// --- TRANSAKSI & LAPORAN ---
-function hitungTotal() {
-  const select = document.getElementById('pilihProduk');
-  const option = select.options[select.selectedIndex];
-  const jumlah = parseInt(document.getElementById('jumlahBeli').value) || 0;
-  if (option) {
-    const harga = parseInt(option.getAttribute('data-harga'));
-    document.getElementById('tampilTotal').innerText = 'Rp ' + (harga * jumlah).toLocaleString('id-ID');
+// --- RIWAYAT PESANAN & STATUS PESANAN + LAPORAN ---
+async function muatLaporan() {
+  const res = await fetch(SUPABASE_URL + '/rest/v1/transaksi?select=*&order=id.desc', { headers });
+  const daftarTransaksi = await res.json();
+
+  const tbodyRiwayat = document.getElementById('tabelRiwayatPesanan');
+  const tbodyLaporan = document.getElementById('tabelLaporan');
+  if (tbodyRiwayat) tbodyRiwayat.innerHTML = '';
+  if (tbodyLaporan) tbodyLaporan.innerHTML = '';
+
+  let totalPendapatan = 0;
+
+  daftarTransaksi.forEach(t => {
+    const tanggal = t.tanggal ? new Date(t.tanggal).toLocaleDateString('id-ID') : '-';
+    const metode = t.metode_pembayaran || 'Tunai';
+    const status = t.status_pembayaran || 'Diproses';
+    const alamat = t.alamat || '-';
+
+    // Hitung ke pendapatan jika statusnya Diproses, Dikirim, Selesai, atau Dikonfirmasi
+    const statusSah = ['Diproses', 'Dikirim', 'Selesai', 'Dikonfirmasi Admin'].includes(status);
+    if (statusSah) {
+      totalPendapatan += (t.total_harga || 0);
+    }
+
+    if (tbodyRiwayat) {
+      tbodyRiwayat.innerHTML += `
+        <tr>
+          <td>${tanggal}</td>
+          <td><b>${t.nama_pelanggan}</b><br><small style="color:#666;">${alamat}</small></td>
+          <td>${t.nama_produk} (${t.jumlah}x)</td>
+          <td>Rp ${(t.total_harga || 0).toLocaleString('id-ID')}</td>
+          <td>${metode}</td>
+          <td>
+            <select onchange="ubahStatusPesanan(${t.id}, this.value)" style="padding: 6px 10px; border-radius: 5px; border: 1px solid #333; font-weight: bold; cursor: pointer;">
+              <option value="Menunggu Konfirmasi" ${status.includes('Menunggu') || status.includes('COD') ? 'selected' : ''}>Menunggu Konfirmasi</option>
+              <option value="Diproses" ${status === 'Diproses' || status === 'Dikonfirmasi Admin' ? 'selected' : ''}>Diproses</option>
+              <option value="Dikirim" ${status === 'Dikirim' ? 'selected' : ''}>Dikirim</option>
+              <option value="Selesai" ${status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+            </select>
+          </td>
+          <td>
+            <button class="btn-hapus" onclick="hapusData('transaksi', ${t.id})">Hapus</button>
+          </td>
+        </tr>`;
+    }
+
+    if (tbodyLaporan && statusSah) {
+      tbodyLaporan.innerHTML += `
+        <tr>
+          <td>${tanggal}</td>
+          <td>${t.nama_pelanggan}</td>
+          <td>${t.nama_produk}</td>
+          <td>${t.jumlah}</td>
+          <td>Rp ${(t.total_harga || 0).toLocaleString('id-ID')}</td>
+        </tr>`;
+    }
+  });
+
+  if (document.getElementById('statPendapatan')) {
+    document.getElementById('statPendapatan').innerText = 'Rp ' + totalPendapatan.toLocaleString('id-ID');
   }
 }
 
-document.getElementById('formTransaksi')?.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const select = document.getElementById('pilihProduk');
-  const option = select.options[select.selectedIndex];
-  const idProduk = select.value;
-  const namaProduk = option.getAttribute('data-nama');
-  const harga = parseInt(option.getAttribute('data-harga'));
-  const stokLama = parseInt(option.getAttribute('data-stok'));
-  const jumlah = parseInt(document.getElementById('jumlahBeli').value);
-
-  if (jumlah > stokLama) return alert('Stok tidak mencukupi!');
-
-  await fetch(SUPABASE_URL + '/rest/v1/transaksi', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      nama_pelanggan: document.getElementById('pilihPelanggan').value,
-      nama_produk: namaProduk,
-      jumlah: jumlah,
-      total_harga: harga * jumlah
-    })
-  });
-
-  await fetch(SUPABASE_URL + `/rest/v1/produk?id=eq.${idProduk}`, {
+async function ubahStatusPesanan(id, statusBaru) {
+  await fetch(SUPABASE_URL + `/rest/v1/transaksi?id=eq.${id}`, {
     method: 'PATCH',
     headers,
-    body: JSON.stringify({ stok: stokLama - jumlah })
+    body: JSON.stringify({ status_pembayaran: statusBaru })
   });
-
-  alert('Transaksi berhasil disimpan!');
-  muatSemuaData();
-  showTab('laporan');
-});
-
-async function muatLaporan() {
-  const res = await fetch(SUPABASE_URL + '/rest/v1/transaksi?select=*&order=id.desc', { headers });
-  const list = await res.json();
-  let totalPendapatan = 0;
-  const tbody = document.getElementById('tabelLaporan');
-  tbody.innerHTML = '';
-
-  list.forEach(t => {
-    totalPendapatan += t.total_harga;
-    const tgl = new Date(t.tanggal).toLocaleDateString('id-ID');
-    tbody.innerHTML += `
-      <tr>
-        <td>${tgl}</td>
-        <td>${t.nama_pelanggan}</td>
-        <td>${t.nama_produk}</td>
-        <td>${t.jumlah}</td>
-        <td>Rp ${t.total_harga.toLocaleString('id-ID')}</td>
-      </tr>`;
-  });
-  document.getElementById('statPendapatan').innerText = 'Rp ' + totalPendapatan.toLocaleString('id-ID');
+  muatLaporan();
 }
 
-// --- CETAK LAPORAN PDF + TANDA TANGAN ---
-function cetakPDF() {
-  const isiTabel = document.getElementById('areaTabelLaporan').outerHTML;
-  const totalPendapatan = document.getElementById('statPendapatan').innerText;
-  const tanggalCetak = new Date().toLocaleDateString('id-ID', {
-    day: 'numeric', month: 'long', year: 'numeric'
-  });
 
-  const jendelaCetak = window.open('', '_blank', 'width=800,height=600');
-  jendelaCetak.document.write(`
-    <html>
-      <head>
-        <title>Laporan Penjualan - KickOff Store</title>
-        <style>
-          body { font-family: Arial, sans-serif; padding: 30px; color: #000; }
-          .kop { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
-          .kop h2 { margin: 0; }
-          .kop p { margin: 4px 0; font-size: 13px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-          th, td { border: 1px solid #000; padding: 8px; text-align: left; font-size: 13px; }
-          th { background-color: #f0f0f0; }
-          .total { text-align: right; font-weight: bold; font-size: 15px; margin-top: 15px; }
-          .ttd { margin-top: 50px; float: right; text-align: center; width: 220px; font-size: 13px; }
-        </style>
-      </head>
-      <body>
-        <div class="kop">
-          <h2>⚽ KICKOFF STORE</h2>
-          <p>Laporan Rekapitulasi Penjualan Alat Olahraga Sepak Bola</p>
-          <p>Tanggal Cetak: ${tanggalCetak}</p>
-        </div>
-        ${isiTabel}
-        <div class="total">Total Pendapatan: ${totalPendapatan}</div>
-        <div class="ttd">
-          <p>Kupang, ${tanggalCetak}</p>
-          <p>Mengetahui, Admin Toko</p>
-          <br><br><br><br>
-          <p><strong>( Angky )</strong></p>
-        </div>
-      </body>
-    </html>
-  `);
+function cetakPDF() {
+  const areaTabel = document.getElementById('areaTabelLaporan').outerHTML;
+  const totalPendapatan = document.getElementById('statPendapatan').innerText;
+  const tanggalCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const jendelaCetak = window.open('', '', 'width=900,height=650');
+  jendelaCetak.document.write(
+    '<html><head><title>Laporan Penjualan - KickOff Store</title>' +
+    '<style>' +
+    'body { font-family: Arial, sans-serif; padding: 25px; color: #333; }' +
+    '.kop { text-align: center; border-bottom: 3px solid #1b5e20; padding-bottom: 10px; margin-bottom: 20px; }' +
+    '.kop h1 { margin: 0; color: #1b5e20; }' +
+    'table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px; }' +
+    'th, td { border: 1px solid #999; padding: 8px; text-align: left; }' +
+    'th { background-color: #1b5e20; color: white; }' +
+    '.total { text-align: right; margin-top: 15px; font-size: 16px; font-weight: bold; }' +
+    '.ttd { margin-top: 40px; text-align: right; }' +
+    '</style></head><body>' +
+    '<div class="kop"><h1>⚽ KICKOFF STORE</h1><p>Laporan Penjualan Alat Olahraga Sepak Bola</p></div>' +
+    '<p>Tanggal Cetak: ' + tanggalCetak + '</p>' +
+    areaTabel +
+    '<div class="total">Total Pendapatan: ' + totalPendapatan + '</div>' +
+    '<div class="ttd"><p>Kupang, ' + tanggalCetak + '</p><p>Admin KickOff Store,</p><br><br><br><p><b>( Angky Valentino Suilima )</b></p></div>' +
+    '</body></html>'
+  );
   jendelaCetak.document.close();
-  jendelaCetak.focus();
   jendelaCetak.print();
 }

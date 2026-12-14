@@ -1,22 +1,207 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - KickOff Store</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KickOff Store - Toko Alat Sepak Bola Online</title>
+    <style>
+        * { box-sizing: border-box; font-family: sans-serif; margin: 0; padding: 0; }
+        body { background: #f4f6f9; color: #333; }
+        header { background: #1b5e20; color: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .nav-actions { display: flex; gap: 10px; align-items: center; }
+        .btn-cart { background: #ff9800; color: white; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-admin { background: rgba(255,255,255,0.2); color: white; text-decoration: none; padding: 8px 12px; border-radius: 5px; font-size: 0.9rem; }
+        .banner { background: #2e7d32; color: white; text-align: center; padding: 20px 15px; }
+        .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
+        .filter-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+        .filter-bar input, .filter-bar select { padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        .filter-bar input { flex: 1; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 15px; }
+        .card { background: white; border-radius: 8px; padding: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); display: flex; flex-direction: column; justify-content: space-between; }
+        .kategori { font-size: 0.75rem; color: #2e7d32; font-weight: bold; text-transform: uppercase; }
+        .card h3 { margin: 6px 0; font-size: 1rem; }
+        .harga-coret { font-size: 0.85rem; color: #888; text-decoration: line-through; }
+        .badge-diskon { background: #d32f2f; color: white; padding: 1px 5px; border-radius: 3px; font-size: 0.75rem; margin-left: 4px; }
+        .harga { font-size: 1.15rem; font-weight: bold; color: #1b5e20; margin: 4px 0; }
+        .stok { font-size: 0.82rem; color: #666; margin-bottom: 10px; }
+        .btn-beli { background: #2e7d32; color: white; border: none; padding: 9px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; }
+        .btn-beli:disabled { background: #ccc; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 200; }
+        .modal-content { background: white; width: 95%; max-width: 480px; border-radius: 8px; padding: 20px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 12px; }
+        .close-btn { font-size: 1.4rem; cursor: pointer; border: none; background: none; }
+        .cart-item { display: flex; justify-content: space-between; border-bottom: 1px solid #f0f0f0; padding: 8px 0; }
+        .form-group { margin-top: 10px; }
+        label { display: block; font-size: 0.88rem; font-weight: bold; margin-bottom: 4px; }
+        input, select, textarea { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        .emoney-info { display: none; background: #e3f2fd; border: 1px solid #90caf9; padding: 10px; border-radius: 5px; margin-top: 10px; font-size: 0.85rem; }
+        .summary-box { background: #f9f9f9; padding: 10px; border-radius: 5px; margin-top: 12px; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.9rem; }
+        .total-final { font-size: 1.1rem; font-weight: bold; color: #1b5e20; border-top: 1px solid #ddd; padding-top: 6px; }
+        .btn-checkout { background: #ff9800; color: white; border: none; width: 100%; padding: 12px; font-weight: bold; border-radius: 5px; margin-top: 12px; cursor: pointer; }
+    
+        .filter-bar input { width: 70%; }
+        .filter-bar select { width: 30%; }
+        #toast-notif {
+            visibility: hidden;
+            min-width: 260px;
+            background-color: #1b5e20;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 12px 18px;
+            position: fixed;
+            z-index: 300;
+            right: 20px;
+            bottom: 25px;
+            font-size: 0.92rem;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+        #toast-notif.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 35px;
+        }
+
+        .card-actions { display: flex; gap: 8px; margin-top: auto; }
+        .btn-keranjang-kecil { background: #e8f5e9; color: #1b5e20; border: 1px solid #2e7d32; padding: 9px 6px; border-radius: 5px; cursor: pointer; font-weight: bold; flex: 1; font-size: 0.85rem; }
+        .btn-beli-langsung { background: #ff9800; color: white; border: none; padding: 9px 6px; border-radius: 5px; cursor: pointer; font-weight: bold; flex: 1; font-size: 0.85rem; }
+        .btn-keranjang-kecil:disabled, .btn-beli-langsung:disabled { background: #eee; color: #999; border-color: #ccc; cursor: not-allowed; }
+
+        .produk-img {
+        width: 100%;
+        height: 170px;
+        object-fit: cover;
+        border-radius: 6px;
+        margin-bottom: 10px;
+        background-color: #f0f0f0;
+    }
+
+    </style>
 </head>
-<body class="login-page">
-  <div class="login-box">
-    <h2>⚽ KickOff Store</h2>
-    <p>Sistem Penjualan Alat Sepak Bola Cloud</p>
-    <form id="loginForm" autocomplete="off">
-      <input type="email" id="email" name="user_email" autocomplete="new-password" required>
-      <input type="password" id="password" name="user_pass" autocomplete="new-password" required>
-      <button type="submit">Masuk</button>
-    </form>
-    <p id="loginError" class="error-text"></p>
-  </div>
-  <script src="app.js"></script>
+<body>
+
+<header>
+    <div><b>⚽ KickOff Store</b></div>
+        <div class="nav-actions">
+        <span id="user-info" style="font-size:0.9rem;"></span>
+        <button id="btn-auth-pembeli" class="btn-admin" style="border:none; cursor:pointer;" onclick="bukaModalAuth()">Login Pembeli</button>
+        <button class="btn-cart" onclick="bukaKeranjang()">🛒 Keranjang (<span id="cart-count">0</span>)</button>
+        <a href="login.html" class="btn-admin">Admin</a>
+    </div>
+</header>
+
+<div class="banner">
+    <h3>Katalog Alat Olahraga Sepak Bola</h3>
+    <p>Nikmati diskon spesial produk &amp; pembayaran mudah via <b>E-Money</b> atau <b>COD</b>!</p>
+</div>
+
+<div class="container">
+    <div class="filter-bar">
+        <input type="text" id="search-input" placeholder="Cari sepatu, jersey, bola..." onkeyup="filterProduk()">
+        <select id="filter-kategori" onchange="filterProduk()">
+            <option value="">Semua Kategori</option>
+            <option value="Jersey">Jersey</option>
+            <option value="Sepatu">Sepatu</option>
+            <option value="Bola">Bola</option>
+            <option value="Aksesoris">Aksesoris</option>
+        </select>
+    </div>
+    <div id="product-list" class="product-grid"><p>Memuat katalog produk...</p></div>
+</div>
+
+<div id="cart-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Keranjang &amp; Pembayaran</h3>
+            <button class="close-btn" onclick="tutupKeranjang()">&times;</button>
+        </div>
+        <div id="cart-items"></div>
+        <form id="checkout-form" onsubmit="prosesCheckout(event)">
+            <div class="form-group">
+                <label>Nama Lengkap / Klub</label>
+                <input type="text" id="pembeli-nama" required placeholder="Contoh: Budi Santoso">
+            </div>
+            <div class="form-group">
+                <label>Nomor WhatsApp</label>
+                <input type="text" id="pembeli-hp" required placeholder="0812xxxxxxxx">
+            </div>
+            <div class="form-group">
+                <label>Alamat Pengiriman</label>
+                <textarea id="pembeli-alamat" rows="2" required placeholder="Alamat lengkap pengiriman"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Metode Pembayaran</label>
+                <select id="metode-bayar" onchange="toggleEmoney()" required>
+                    <option value="COD">COD (Bayar di Tempat)</option>
+                    <option value="E-Money (DANA / OVO / GoPay)">E-Money (DANA / OVO / GoPay)</option>
+                </select>
+            </div>
+            <div id="emoney-box" class="emoney-info">
+                <b>Transfer E-Money ke:</b> DANA / OVO / GoPay <b>0812-3895-5177</b> (a.n. KickOff Store).
+            </div>
+            <div class="summary-box">
+                <div class="summary-row"><span>Total Harga Asli:</span> <span id="harga-asli-total">Rp 0</span></div>
+                <div class="summary-row" style="color: #d32f2f;"><span>Hemat Diskon:</span> <span id="nilai-diskon">- Rp 0</span></div>
+                <div class="summary-row total-final"><span>Total Bayar:</span> <span id="total-akhir">Rp 0</span></div>
+            </div>
+            <button type="submit" class="btn-checkout" id="btn-submit-order">Buat Pesanan Sekarang</button>
+        </form>
+    </div>
+</div>
+
+<div id="toast-notif">✅ Produk berhasil ditambahkan ke keranjang!</div>
+
+<div id="auth-modal" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3 id="auth-title">Login Pelanggan</h3>
+            <button class="close-btn" onclick="tutupModalAuth()">&times;</button>
+        </div>
+
+        <div style="display:flex; border-bottom:2px solid #eee; margin-bottom:15px;">
+            <button type="button" id="tab-masuk" onclick="gantiTabAuth('masuk')" style="flex:1; padding:8px; border:none; background:none; font-weight:bold; color:#1b5e20; border-bottom:3px solid #1b5e20; cursor:pointer;">Masuk</button>
+            <button type="button" id="tab-daftar" onclick="gantiTabAuth('daftar')" style="flex:1; padding:8px; border:none; background:none; font-weight:bold; color:#777; cursor:pointer;">Daftar Baru</button>
+        </div>
+
+        <form id="form-login-pembeli" onsubmit="prosesLoginPembeli(event)">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="lp-email" required placeholder="Masukkan email Anda">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="lp-pass" required placeholder="Masukkan password">
+            </div>
+            <button type="submit" class="btn-beli" style="margin-top:15px;" id="btn-lp">Masuk Sekarang</button>
+        </form>
+
+        <form id="form-daftar-pembeli" style="display:none;" onsubmit="prosesDaftarPembeli(event)">
+            <div class="form-group">
+                <label>Nama Lengkap / Klub</label>
+                <input type="text" id="dp-nama" required placeholder="Contoh: Budi Santoso">
+            </div>
+            <div class="form-group">
+                <label>Nomor WhatsApp</label>
+                <input type="text" id="dp-hp" required placeholder="0812xxxxxxxx">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="dp-email" required placeholder="email@contoh.com">
+            </div>
+            <div class="form-group">
+                <label>Password (Min. 6 karakter)</label>
+                <input type="password" id="dp-pass" minlength="6" required placeholder="Buat password">
+            </div>
+            <button type="submit" class="btn-beli" style="margin-top:15px;" id="btn-dp">Daftar &amp; Masuk</button>
+        </form>
+        <p id="auth-pesan" style="margin-top:10px; font-size:0.85rem; text-align:center;"></p>
+    </div>
+</div>
+
+<script src="shop.js"></script>
 </body>
 </html>

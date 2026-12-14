@@ -3,16 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - KickOff Store</title>
+  <title>Dashboard Admin - KickOff Store</title>
   <link rel="stylesheet" href="style.css">
-
-
-
-  
 </head>
 <body>
   <nav class="navbar">
-    <div class="brand">⚽ KickOff Store</div>
+    <div class="brand">⚽ KickOff Store (Admin)</div>
     <div class="menu">
       <button onclick="showTab('dashboard')">Dashboard</button>
       <button onclick="showTab('produk')">Produk</button>
@@ -28,18 +24,9 @@
     <section id="dashboard" class="tab-content active">
       <h2>Ringkasan Toko</h2>
       <div class="cards">
-        <div class="card">
-          <h3>Total Produk</h3>
-          <p id="statProduk">0</p>
-        </div>
-        <div class="card">
-          <h3>Total Pelanggan</h3>
-          <p id="statPelanggan">0</p>
-        </div>
-        <div class="card">
-          <h3>Total Pendapatan</h3>
-          <p id="statPendapatan">Rp 0</p>
-        </div>
+        <div class="card"><h3>Total Produk</h3><p id="statProduk">0</p></div>
+        <div class="card"><h3>Total Pelanggan</h3><p id="statPelanggan">0</p></div>
+        <div class="card"><h3>Total Pendapatan</h3><p id="statPendapatan">Rp 0</p></div>
       </div>
     </section>
 
@@ -47,7 +34,7 @@
     <section id="produk" class="tab-content">
       <h2>Kelola Alat Sepak Bola</h2>
       <form id="formProduk" class="inline-form">
-        <input type="text" id="namaProduk" placeholder="Nama Alat (mis: Sepatu Bola)" required>
+        <input type="text" id="namaProduk" placeholder="Nama Alat" required>
         <select id="kategoriProduk">
           <option value="Sepatu">Sepatu</option>
           <option value="Bola">Bola</option>
@@ -55,13 +42,12 @@
           <option value="Aksesoris">Aksesoris</option>
         </select>
         <input type="number" id="hargaProduk" placeholder="Harga (Rp)" required>
+        <input type="number" id="diskonProduk" placeholder="Diskon (%)" min="0" max="100" value="0">
         <input type="number" id="stokProduk" placeholder="Stok" required>
         <button type="submit" id="btnSubmitProduk">Tambah Produk</button>
       </form>
       <table>
-        <thead>
-          <tr><th>Nama Produk</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>
-        </thead>
+        <thead><tr><th>Nama Produk</th><th>Kategori</th><th>Harga</th><th>Diskon</th><th>Stok</th><th>Aksi</th></tr></thead>
         <tbody id="tabelProduk"></tbody>
       </table>
     </section>
@@ -73,32 +59,30 @@
         <input type="text" id="namaPelanggan" placeholder="Nama Pelanggan / Klub" required>
         <input type="text" id="noHp" placeholder="Nomor WhatsApp" required>
         <button type="submit" id="btnSubmitPelanggan">Simpan Pelanggan</button>
-
       </form>
       <table>
-        <thead>
-          <tr><th>Nama Pelanggan</th><th>No. HP</th><th>Aksi</th></tr>
-        </thead>
+        <thead><tr><th>Nama Pelanggan</th><th>No. HP</th><th>Aksi</th></tr></thead>
         <tbody id="tabelPelanggan"></tbody>
       </table>
     </section>
 
-    <!-- TAB 4: TRANSAKSI -->
+    <!-- TAB 4: RIWAYAT PESANAN & KONFIRMASI ADMIN -->
     <section id="transaksi" class="tab-content">
-      <h2>Input Transaksi Baru</h2>
-      <form id="formTransaksi" class="box-form">
-        <label>Pilih Pelanggan:</label>
-        <select id="pilihPelanggan" required></select>
-
-        <label>Pilih Alat Sepak Bola:</label>
-        <select id="pilihProduk" onchange="hitungTotal()" required></select>
-
-        <label>Jumlah Beli:</label>
-        <input type="number" id="jumlahBeli" min="1" value="1" oninput="hitungTotal()" required>
-
-        <h3>Total Bayar: <span id="tampilTotal">Rp 0</span></h3>
-        <button type="submit">Proses Transaksi</button>
-      </form>
+      <h2>Riwayat Pesanan Terbaru &amp; Konfirmasi Admin</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Pembeli &amp; Alamat</th>
+            <th>Produk</th>
+            <th>Total Bayar</th>
+            <th>Metode Bayar</th>
+            <th>Status</th>
+            <th>Konfirmasi Admin</th>
+          </tr>
+        </thead>
+        <tbody id="tabelRiwayatPesanan"></tbody>
+      </table>
     </section>
 
     <!-- TAB 5: LAPORAN -->
@@ -108,9 +92,7 @@
         <button onclick="cetakPDF()" class="btn-cetak">🖨️ Cetak PDF</button>
       </div>
       <table id="areaTabelLaporan">
-        <thead>
-          <tr><th>Tanggal</th><th>Pelanggan</th><th>Produk</th><th>Jumlah</th><th>Total Harga</th></tr>
-        </thead>
+        <thead><tr><th>Tanggal</th><th>Pelanggan</th><th>Produk</th><th>Jumlah</th><th>Total Harga</th></tr></thead>
         <tbody id="tabelLaporan"></tbody>
       </table>
     </section>
